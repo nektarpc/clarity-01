@@ -1,0 +1,13 @@
+target/
+*.class
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.sqlite
+/clarity/
+/Microsoft/

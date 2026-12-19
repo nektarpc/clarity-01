@@ -1,0 +1,10 @@
+package com.budget.controller;
+import com.budget.dto.MonthlyReportResponse; import com.budget.entity.User; import com.budget.service.ReportService; import com.budget.util.CsvReportWriter; import com.budget.util.PdfReportWriter; import org.springframework.format.annotation.DateTimeFormat; import org.springframework.http.*; import org.springframework.security.core.Authentication; import org.springframework.web.bind.annotation.*; import java.time.YearMonth; import java.time.format.DateTimeFormatter; import java.util.List;
+@RestController @RequestMapping("/api") public class ReportController{
+ private final ReportService service;public ReportController(ReportService s){service=s;}
+ @GetMapping("/reports/monthly") public MonthlyReportResponse monthly(Authentication a,@RequestParam(required=false) String month){return service.monthly((User)a.getPrincipal(),month==null?YearMonth.now():YearMonth.parse(month));}
+ @GetMapping("/analytics/trends") public List<MonthlyReportResponse> trends(Authentication a,@RequestParam(defaultValue="6") int months){return service.trends((User)a.getPrincipal(),months);}
+ @GetMapping("/reports/export/csv") public ResponseEntity<byte[]> csv(Authentication a,@RequestParam(required=false) String month){var report=service.monthly((User)a.getPrincipal(),month==null?YearMonth.now():YearMonth.parse(month));return export(CsvReportWriter.write(report),"text/csv; charset=UTF-8","budget-report-"+report.month()+".csv");}
+ @GetMapping("/reports/export/pdf") public ResponseEntity<byte[]> pdf(Authentication a,@RequestParam(required=false) String month){var report=service.monthly((User)a.getPrincipal(),month==null?YearMonth.now():YearMonth.parse(month));return export(PdfReportWriter.write(report),"application/pdf","budget-report-"+report.month()+".pdf");}
+ private ResponseEntity<byte[]> export(byte[] content,String type,String name){return ResponseEntity.ok().contentType(MediaType.parseMediaType(type)).header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\""+name+"\"").body(content);}
+}

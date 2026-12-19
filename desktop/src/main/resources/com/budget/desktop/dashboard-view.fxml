@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.budget.desktop.DashboardController" style="-fx-background-color: #f3f6fb;">
+    <left>
+        <VBox spacing="17" prefWidth="205" style="-fx-background-color: #142743;">
+            <padding><Insets top="30" right="18" bottom="24" left="18"/></padding>
+            <Label text="CLARITY" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+            <Label text="Household finances" style="-fx-text-fill: #aebed3;"/>
+            <Separator style="-fx-opacity: 0.35;"/>
+            <Button text="Dashboard" onAction="#showOverview" maxWidth="Infinity" style="-fx-background-color: #20395d; -fx-text-fill: white; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Budgets" onAction="#showBudgets" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Savings goals" onAction="#showGoals" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Family" onAction="#showFamily" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Analytics" onAction="#showAnalytics" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Reports" onAction="#showReports" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+            <Button text="Settings" onAction="#showSettings" maxWidth="Infinity" style="-fx-background-color: transparent; -fx-text-fill: #d3deeb; -fx-alignment: CENTER_LEFT;"/>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="22" right="28" bottom="22" left="28"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label fx:id="welcomeLabel" text="Welcome" style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                    <Label text="Manage your money with clarity" style="-fx-font-size: 14px; -fx-text-fill: #65748b;"/>
+                </VBox>
+                <Button text="Sign out" onAction="#signOut" style="-fx-background-color: white; -fx-text-fill: #40536d; -fx-border-color: #d8e0eb; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 9 15;"/>
+            </HBox>
+            <TabPane fx:id="sections" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                <tabs>
+                    <Tab text="Overview"><content>
+                        <VBox spacing="16"><padding><Insets top="16" right="12" bottom="12" left="12"/></padding>
+                            <Label fx:id="monthLabel" text="Current month" style="-fx-text-fill: #65748b;"/>
+                            <HBox spacing="12">
+                                <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;"><Label text="MONTHLY INCOME" style="-fx-text-fill: #718096; -fx-font-size: 11px; -fx-font-weight: bold;"/><Label fx:id="incomeLabel" text="EUR 0.00" style="-fx-text-fill: #19765f; -fx-font-size: 24px; -fx-font-weight: bold;"/></VBox>
+                                <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;"><Label text="MONTHLY EXPENSES" style="-fx-text-fill: #718096; -fx-font-size: 11px; -fx-font-weight: bold;"/><Label fx:id="expensesLabel" text="EUR 0.00" style="-fx-text-fill: #c05650; -fx-font-size: 24px; -fx-font-weight: bold;"/></VBox>
+                                <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;"><Label text="MONTHLY BALANCE" style="-fx-text-fill: #718096; -fx-font-size: 11px; -fx-font-weight: bold;"/><Label fx:id="balanceLabel" text="EUR 0.00" style="-fx-text-fill: #172b4d; -fx-font-size: 24px; -fx-font-weight: bold;"/></VBox>
+                            </HBox>
+                            <HBox spacing="14" VBox.vgrow="ALWAYS">
+                                <VBox spacing="10" HBox.hgrow="ALWAYS" style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;"><Label text="Recent transactions" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/><ListView fx:id="recentList" VBox.vgrow="ALWAYS"/><HBox spacing="8"><Button text="Edit selected" onAction="#editSelectedTransaction"/><Button text="Delete selected" onAction="#deleteSelectedTransaction"/></HBox></VBox>
+                                <VBox spacing="9" prefWidth="270" style="-fx-background-color: white; -fx-background-radius: 10; -fx-padding: 18;">
+                                    <Label text="Add transaction" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                                    <Label text="Type"/><ComboBox fx:id="typeBox" maxWidth="Infinity"/>
+                                    <Label text="Category"/><ComboBox fx:id="categoryBox" maxWidth="Infinity" promptText="Select category"/>
+                                    <Label text="Share with household (optional)"/><ComboBox fx:id="transactionHouseholdBox" maxWidth="Infinity" promptText="Personal transaction"/>
+                                    <Label text="Amount"/><TextField fx:id="amountField" promptText="e.g. 25.50"/>
+                                    <Label text="Description"/><TextField fx:id="descriptionField" promptText="What was it for?"/>
+                                    <Label text="Date"/><DatePicker fx:id="datePicker" maxWidth="Infinity"/>
+                                    <Button fx:id="saveButton" text="Save transaction" onAction="#saveTransaction" maxWidth="Infinity" style="-fx-background-color: #287a68; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10;"/>
+                                    <Label fx:id="formStatus" wrapText="true" style="-fx-text-fill: #53677f;"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </content></Tab>
+                    <Tab text="Budgets"><content><VBox spacing="12"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Monthly budgets" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <Label text="Set a monthly spending limit for all expenses or one category." wrapText="true"/>
+                        <DatePicker fx:id="budgetMonthPicker" promptText="Month"/><ComboBox fx:id="budgetCategoryBox" promptText="All expense categories" maxWidth="350"/><ComboBox fx:id="budgetHouseholdBox" promptText="Personal budget" maxWidth="350"/>
+                        <TextField fx:id="budgetLimitField" promptText="Spending limit" maxWidth="350"/>
+                        <Button text="Create monthly budget" onAction="#createBudget" style="-fx-background-color: #287a68; -fx-text-fill: white; -fx-padding: 10 16;"/>
+                        <Label fx:id="budgetStatus" wrapText="true"/><ListView fx:id="budgetList" VBox.vgrow="ALWAYS"/><HBox spacing="10"><Button text="Edit selected budget" onAction="#editSelectedBudget"/><Button text="Delete selected budget" onAction="#deleteSelectedBudget"/></HBox>
+                    </VBox></content></Tab>
+                    <Tab text="Savings goals"><content><VBox spacing="12"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Savings goals" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <HBox spacing="10"><TextField fx:id="goalTitleField" promptText="Goal title" HBox.hgrow="ALWAYS"/><TextField fx:id="goalTargetField" promptText="Target amount"/></HBox>
+                        <DatePicker fx:id="goalDeadlinePicker" promptText="Deadline"/><ComboBox fx:id="goalHouseholdBox" promptText="Personal goal" maxWidth="350"/><Button text="Create goal" onAction="#createGoal" style="-fx-background-color: #287a68; -fx-text-fill: white; -fx-padding: 10 16;"/>
+                        <ListView fx:id="goalList" VBox.vgrow="ALWAYS"/><HBox spacing="10"><TextField fx:id="contributionField" promptText="Contribution amount"/><Button text="Add to selected goal" onAction="#addContribution"/><Button text="Edit selected goal" onAction="#editSelectedGoal"/><Button text="Delete selected goal" onAction="#deleteSelectedGoal"/></HBox>
+                        <Label fx:id="goalStatus" wrapText="true"/>
+                    </VBox></content></Tab>
+                    <Tab text="Family"><content><VBox spacing="12"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Household" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <Label text="Create a household and add people who already have an account." wrapText="true"/>
+                        <HBox spacing="10"><TextField fx:id="householdNameField" promptText="Household name" HBox.hgrow="ALWAYS"/><Button text="Create household" onAction="#createHousehold"/></HBox>
+                        <ComboBox fx:id="householdBox" promptText="Select household" maxWidth="420"/>
+                        <HBox spacing="10"><TextField fx:id="memberEmailField" promptText="Registered member email" HBox.hgrow="ALWAYS"/><Button text="Add member" onAction="#addHouseholdMember"/></HBox>
+                        <Label fx:id="familyStatus" wrapText="true"/><ListView fx:id="memberList" VBox.vgrow="ALWAYS"/><Button text="Remove selected member" onAction="#removeHouseholdMember"/>
+                    </VBox></content></Tab>
+                    <Tab text="Analytics"><content><VBox spacing="14"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Monthly financial analysis" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <Label text="Current month compared with the previous month, including daily averages and expense categories." wrapText="true"/>
+                        <Button text="Refresh analysis" onAction="#refreshReport"/><Label fx:id="analyticsStatus" wrapText="true"/>
+                        <HBox spacing="12" VBox.vgrow="ALWAYS">
+                            <PieChart fx:id="expenseChart" title="Expense distribution" HBox.hgrow="ALWAYS" prefWidth="320"/>
+                            <BarChart fx:id="comparisonChart" title="Income and expenses" HBox.hgrow="ALWAYS" prefWidth="420">
+                                <xAxis><CategoryAxis label="Type"/></xAxis><yAxis><NumberAxis label="Amount (EUR)"/></yAxis>
+                            </BarChart>
+                        </HBox>
+                        <TextArea fx:id="reportSummary" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+                    </VBox></content></Tab>
+                    <Tab text="Reports"><content><VBox spacing="14"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Monthly reports" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <Label text="Export the current monthly summary and category breakdown." wrapText="true"/>
+                        <HBox spacing="12"><Button text="Export CSV" onAction="#exportCsv"/><Button text="Export PDF" onAction="#exportPdf"/></HBox>
+                        <Label fx:id="reportStatus" wrapText="true"/>
+                    </VBox></content></Tab>
+                    <Tab text="Settings"><content><VBox spacing="12"><padding><Insets top="22" right="18" bottom="18" left="18"/></padding>
+                        <Label text="Settings" style="-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #172b4d;"/>
+                        <Label text="Your sign-in token is held in memory for this desktop session. Sign out to clear it." wrapText="true"/>
+                        <Button text="Sign out" onAction="#signOut"/>
+                    </VBox></content></Tab>
+                </tabs>
+            </TabPane>
+        </VBox>
+    </center>
+</BorderPane>
