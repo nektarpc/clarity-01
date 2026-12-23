@@ -1,4 +1,4 @@
-const API = (window.CLARITY_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const API = (window.CLARITY_API_URL || "").replace(/\/$/, "");
 const app = document.querySelector("#app");
 let token = "";
 let user = null;
@@ -13,12 +13,22 @@ async function request(path, options = {}) {
   const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers };
   const response = await fetch(`${API}${path}`, { ...options, headers });
   if (!response.ok) {
+    // Access tokens last one hour; send the user back to sign in when theirs is rejected.
+    if (token && (response.status === 401 || response.status === 403) && await sessionExpired()) {
+      document.querySelectorAll(".modal-backdrop").forEach(node => node.remove());
+      showAuth("login", "Your session expired. Please sign in again.");
+    }
     let message = `Request failed (${response.status})`;
     try { const body = await response.json(); message = body.detail || body.message || body.error || message; } catch { }
     throw new Error(message);
   }
   if (response.status === 204) return null;
   return response.headers.get("content-type")?.includes("json") ? response.json() : response;
+}
+
+async function sessionExpired() {
+  const [, payload] = token.split(".");
+  try { return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000 <= Date.now(); } catch { return true; }
 }
 
 function showAuth(mode = "login", message = "") {
@@ -38,7 +48,7 @@ function showAuth(mode = "login", message = "") {
 
 function shell(content) {
   const links = [["overview", "⌂", "Overview"], ["transactions", "↕", "Transactions"], ["budgets", "▤", "Budgets"], ["goals", "◎", "Savings goals"], ["family", "⌂", "Family"], ["reports", "◷", "Reports"]];
-  app.innerHTML = `<div class="app-shell"><aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">c</span> clarity</a><div class="side-caption">WORKSPACE</div><nav>${links.map(([id, icon, name]) => `<button data-page="${id}" class="nav-item ${currentPage === id ? "active" : ""}"><span class="nav-icon">${icon}</span>${name}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="side-caption">YOUR ACCOUNT</div><div class="profile"><div class="avatar">${esc((user?.displayName || "U").slice(0, 1).toUpperCase())}</div><div class="profile-copy"><strong>${esc(user?.displayName || "Member")}</strong><span>${esc(user?.email || "")}</span></div><button id="signout" class="icon-button" title="Sign out">↗</button></div></div></aside><main class="main-area"><header class="topbar"><div><div class="breadcrumb">PERSONAL FINANCE <span>/</span> ${currentPage.toUpperCase()}</div><h1>${({ overview: "Your financial overview", transactions: "Transactions", budgets: "Monthly budgets", goals: "Savings goals", reports: "Reports & insights" })[currentPage]}</h1></div><div class="top-user"><span class="live-dot"></span> Personal workspace</div></header><section class="page-content">${content}<div class="toast" id="toast"></div></section></main></div>`;
+  app.innerHTML = `<div class="app-shell"><aside class="sidebar"><a class="brand" href="#"><span class="brand-mark">c</span> clarity</a><div class="side-caption">WORKSPACE</div><nav>${links.map(([id, icon, name]) => `<button data-page="${id}" class="nav-item ${currentPage === id ? "active" : ""}"><span class="nav-icon">${icon}</span>${name}</button>`).join("")}</nav><div class="sidebar-bottom"><div class="side-caption">YOUR ACCOUNT</div><div class="profile"><div class="avatar">${esc((user?.displayName || "U").slice(0, 1).toUpperCase())}</div><div class="profile-copy"><strong>${esc(user?.displayName || "Member")}</strong><span>${esc(user?.email || "")}</span></div><button id="signout" class="icon-button" title="Sign out">↗</button></div></div></aside><main class="main-area"><header class="topbar"><div><div class="breadcrumb">PERSONAL FINANCE <span>/</span> ${currentPage.toUpperCase()}</div><h1>${({ overview: "Your financial overview", transactions: "Transactions", budgets: "Monthly budgets", goals: "Savings goals", family: "Your household", reports: "Reports & insights" })[currentPage]}</h1></div><div class="top-user"><span class="live-dot"></span> Personal workspace</div></header><section class="page-content">${content}<div class="toast" id="toast"></div></section></main></div>`;
   app.querySelectorAll(".nav-item[data-page]").forEach(button => button.addEventListener("click", () => { currentPage = button.dataset.page; renderPage(); }));
   app.querySelector("#signout").addEventListener("click", () => showAuth("login", "You have signed out."));
 }
